@@ -224,6 +224,30 @@ class Launcher {
                     this.db.updateData('accounts', refresh_accounts, account_ID)
                     await addAccount(refresh_accounts)
                     if (account_ID == account_selected) accountSelect(refresh_accounts)
+                                        } else if (account.meta.type == 'Auth0') {
+                    console.log(`Account Type: ${account.meta.type} | Username: ${account.name}`);
+                    popupRefresh.openPopup({
+                        title: 'Connexion',
+                        content: `Refresh account Type: ${account.meta.type} | Username: ${account.name}`,
+                        color: 'var(--color)',
+                        background: false
+                    });
+                    let refresh_accounts = await require('electron').ipcRenderer.invoke('auth0-refresh', account);
+
+                    if (refresh_accounts.error) {
+                        await this.db.deleteData('accounts', account_ID)
+                        if (account_ID == account_selected) {
+                            configClient.account_selected = null
+                            await this.db.updateData('configClient', configClient)
+                        }
+                        console.error(`[Account] ${account.name}: ${refresh_accounts.message}`);
+                        continue;
+                    }
+
+                    refresh_accounts.ID = account_ID
+                    await this.db.updateData('accounts', refresh_accounts, account_ID)
+                    await addAccount(refresh_accounts)
+                    if (account_ID == account_selected) accountSelect(refresh_accounts)
                 } else {
                     console.error(`[Account] ${account.name}: Account Type Not Found`);
                     this.db.deleteData('accounts', account_ID)

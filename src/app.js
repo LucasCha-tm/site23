@@ -13,7 +13,7 @@ const Store = require('electron-store');
 
 const UpdateWindow = require("./assets/js/windows/updateWindow.js");
 const MainWindow = require("./assets/js/windows/mainWindow.js");
-
+const Auth0 = require("./assets/js/auth/auth0.js");
 let dev = process.env.NODE_ENV === 'dev';
 
 if (dev) {
@@ -65,6 +65,15 @@ ipcMain.on('main-window-show', () => MainWindow.getWindow().show())
 
 ipcMain.handle('Microsoft-window', async (_, client_id) => {
     return await new Microsoft(client_id).getAuth();
+})
+ipcMain.handle('auth0-login', async () => {
+    try { return await Auth0.login(); }
+    catch (e) { return { error: true, message: e.message }; }
+})
+
+ipcMain.handle('auth0-refresh', async (_, account) => {
+    try { return await Auth0.refresh(account); }
+    catch (e) { return { error: true, message: e.message }; }
 })
 
 ipcMain.handle('is-dark-theme', (_, theme) => {
