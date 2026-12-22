@@ -20,7 +20,7 @@ import { ART, garland } from './event-art.js'
 const nodeFetch = require('node-fetch')
 const fs = require('fs')
 
-const SITE_URL = 'https://site23.alwaysdata.net'
+const SITE_URL = 'https://apisite23.azurhosts.fr'
 
 const THEMES = {
     christmas: { banner: 'Protocole hivernal en vigueur · Joyeuses fêtes, personnel', particles: 'snow' },

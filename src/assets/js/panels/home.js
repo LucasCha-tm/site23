@@ -103,7 +103,7 @@ class Home {
         }
 
         // Adresse du site Azuriom où le plugin « Tablette carcérale » est installé
-        const KARMA_SITE_URL = 'https://site23.alwaysdata.net'
+        const KARMA_SITE_URL = 'https://apisite23.azurhosts.fr'
 
         const unavailable = () => {
             box.querySelector('.karma-points').textContent = 'Indisponible'
@@ -178,7 +178,7 @@ class Home {
         const box = document.querySelector('.sanction-info')
         if (!box) return console.log('[Sanctions] bloc .sanction-info introuvable : home.html pas à jour')
         const list = box.querySelector('.sanction-list')
-        const KARMA_SITE_URL = 'https://site23.alwaysdata.net'
+        const KARMA_SITE_URL = 'https://apisite23.azurhosts.fr'
         let state = null
         let offset = 0 // décalage entre l'horloge du serveur et celle du PC
 
@@ -281,7 +281,7 @@ class Home {
     async session() {
         const box = document.querySelector('.session-info')
         if (!box) return
-        const KARMA_SITE_URL = 'https://site23.alwaysdata.net'
+        const KARMA_SITE_URL = 'https://apisite23.azurhosts.fr'
         const nameEl = box.querySelector('.session-name')
         const badgeEl = box.querySelector('.session-badge')
         const countEl = box.querySelector('.session-countdown')

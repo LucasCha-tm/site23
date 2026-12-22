@@ -6,6 +6,7 @@
 import Login from './panels/login.js';
 import Home from './panels/home.js';
 import Settings from './panels/settings.js';
+import { applyRemoteTheme } from './utils/remote-theme.js';
 
 // import modules
 import { logger, config, changePanel, database, popup, setBackground, accountSelect, addAccount, pkg } from './utils.js';
@@ -18,6 +19,7 @@ const os = require('os');
 
 class Launcher {
     async init() {
+        applyRemoteTheme();
         this.initLog();
         console.log('Initializing Launcher...');
         this.shortcut()
