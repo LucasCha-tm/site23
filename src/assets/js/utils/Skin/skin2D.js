@@ -17,6 +17,7 @@ export class skin2D {
                 ctx.drawImage(image, 40, 8, 8, 8, 0, 0, 8, 8);
                 return resolve(cvs.toDataURL());
             });
+            image.addEventListener('error', () => reject(new Error('Impossible de lire l’image du skin.')), { once: true });
         })
     }
 }

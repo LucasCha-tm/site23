@@ -51,7 +51,11 @@ async function appdata() {
 
 async function addAccount(data) {
     let skin = false
-    if (data?.profile?.skins[0]?.base64) skin = await new skin2D().creatHeadTexture(data.profile.skins[0].base64);
+    if (data?.profile?.skins?.[0]?.base64) skin = await new skin2D().creatHeadTexture(data.profile.skins[0].base64);
+    let accountList = document.querySelector('.accounts-list');
+    let existing = Array.from(accountList.children).find(account =>
+        account.classList.contains('account') && account.id === String(data.ID));
+    if (existing) existing.remove();
     let div = document.createElement("div");
     div.classList.add("account");
     div.id = data.ID;
@@ -65,7 +69,7 @@ async function addAccount(data) {
             <div class="icon-account-delete delete-profile-icon"></div>
         </div>
     `
-    return document.querySelector('.accounts-list').appendChild(div);
+    return accountList.appendChild(div);
 }
 
 async function accountSelect(data) {
@@ -74,7 +78,8 @@ async function accountSelect(data) {
 
     if (activeAccount) activeAccount.classList.toggle('account-select');
     account.classList.add('account-select');
-    if (data?.profile?.skins[0]?.base64) headplayer(data.profile.skins[0].base64);
+    if (data?.profile?.skins?.[0]?.base64) headplayer(data.profile.skins[0].base64);
+    else document.querySelectorAll('.home .player-head').forEach(head => { head.style.backgroundImage = ''; });
 }
 
 async function headplayer(skinBase64) {

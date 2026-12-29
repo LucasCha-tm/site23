@@ -76,6 +76,16 @@ ipcMain.handle('auth0-refresh', async (_, account) => {
     catch (e) { return { error: true, message: e.message }; }
 })
 
+ipcMain.handle('auth0-create-profile', async (_, name) => {
+    try { return await Auth0.createProfile(name); }
+    catch (e) { return { error: true, message: e.message }; }
+})
+
+ipcMain.handle('site23-api', async (_, account, path, method, body) => {
+    try { return await Auth0.api(account, path, method, body); }
+    catch (e) { return { status: 0, data: null, message: e.message }; }
+})
+
 ipcMain.handle('is-dark-theme', (_, theme) => {
     if (theme === 'dark') return true
     if (theme === 'light') return false

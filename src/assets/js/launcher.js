@@ -136,6 +136,30 @@ class Launcher {
         let account_selected = configClient ? configClient.account_selected : null
         let popupRefresh = new popup();
 
+        const auth0Accounts = new Map();
+        for (const account of accounts || []) {
+            if (account.meta?.type !== 'Auth0' || !account.uuid) continue;
+            if (!auth0Accounts.has(account.uuid)) auth0Accounts.set(account.uuid, []);
+            auth0Accounts.get(account.uuid).push(account);
+        }
+        let selectionChanged = false;
+        for (const duplicates of auth0Accounts.values()) {
+            if (duplicates.length < 2) continue;
+            const keep = duplicates.find(account => account.ID == account_selected)
+                || duplicates.reduce((latest, account) => account.ID > latest.ID ? account : latest);
+            for (const account of duplicates) {
+                if (account.ID !== keep.ID) await this.db.deleteData('accounts', account.ID);
+            }
+            if (duplicates.some(account => account.ID == account_selected) && account_selected != keep.ID) {
+                account_selected = keep.ID;
+                configClient.account_selected = keep.ID;
+                selectionChanged = true;
+            }
+            accounts = accounts.filter(account => account.meta?.type !== 'Auth0'
+                || account.uuid !== keep.uuid || account.ID === keep.ID);
+        }
+        if (selectionChanged) await this.db.updateData('configClient', configClient);
+
         if (accounts?.length) {
             for (let account of accounts) {
                 let account_ID = account.ID

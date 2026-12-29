@@ -6,6 +6,7 @@ import { config, database, logger, changePanel, appdata, setStatus, pkg, popup }
 import { startEvents } from '../fx.js'
 import { initSfx } from '../sfx.js'
 import { setGameRunning } from '../audio.js'
+import { initExtras, prepareOptionalMods } from '../extras.js'
 
 const { Launch } = require('minecraft-java-core')
 const { shell, ipcRenderer } = require('electron')
@@ -32,6 +33,7 @@ class Home {
         this.session()
         this.syncHeads()
         this.watchActivation()
+        initExtras()
         document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
         document.querySelector('.home .rail-status')?.addEventListener('click', () => shell.openExternal(STATUS_PAGE_URL))
     }
@@ -580,6 +582,12 @@ class Home {
                 max: `${configClient.java_config.java_memory.max * 1024}M`
             }
         }
+
+        // Mods facultatifs du joueur (et signalement de la connexion au serveur de jeu)
+        playInstanceBTN.style.display = "none"
+        infoStartingBOX.style.display = "block"
+        infoStarting.innerHTML = `Préparation...`
+        await prepareOptionalMods(opt)
 
         launch.Launch(opt);
 

@@ -14,6 +14,12 @@ const REDIRECT_URI = `http://127.0.0.1:${REDIRECT_PORT}/callback`;
 const FALLBACK_DAYS = 30; // durée de session si Auth0 ne fournit pas de refresh token
 
 class TemporaryError extends Error {}
+/** Le compte Auth0 n'a pas encore de pseudo : le launcher affiche alors son propre champ de saisie. */
+class NeedsProfile extends Error {}
+
+let pending = null;          // jetons en attente du choix du pseudo (10 minutes)
+const tokenCache = new Map(); // uuid -> { token, expires }
+const remember = (uuid, tokens) => tokenCache.set(uuid, { token: tokens.access_token, expires: Date.now() + ((tokens.expires_in || 3600) - 60) * 1000 });
 
 const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -60,8 +66,8 @@ async function buildAccount(tokens, previousRefresh, loginAt, interactive) {
     const res = await apiFetch('/api/me', tokens.access_token);
 
     if (res.status === 404) {
-        if (interactive) shell.openExternal(API_URL); // ouvre la page où choisir son pseudo
-        throw new Error("Ton compte n'a pas encore de pseudo. Choisis-le sur le site (ouvert dans ton navigateur), puis reconnecte-toi ici.");
+        if (interactive) throw new NeedsProfile('needs_profile');
+        throw new Error("Ton compte n'a pas de pseudo, reconnecte-toi.");
     }
     if (res.status === 401) throw new Error('Connexion refusée par le serveur de comptes.');
     if (!res.ok) throw new TemporaryError('Le serveur de comptes ne répond pas, réessaie plus tard.');
@@ -94,6 +100,7 @@ async function buildAccount(tokens, previousRefresh, loginAt, interactive) {
         }
     };
     if (skin) account.profile = { skins: [{ base64: skin }] };
+    remember(profile.uuid, tokens);
     return account;
 }
 
@@ -124,8 +131,9 @@ function login() {
                 reply(page('Connexion refusée', msg));
                 return finish(new Error(msg));
             }
+            let tokens;
             try {
-                const tokens = await postToken({
+                tokens = await postToken({
                     grant_type: 'authorization_code',
                     code: url.searchParams.get('code'),
                     code_verifier: verifier,
@@ -135,6 +143,11 @@ function login() {
                 reply(page('Connexion réussie', 'Tu peux fermer cette page et retourner sur le launcher.'));
                 finish(null, account);
             } catch (e) {
+                if (e instanceof NeedsProfile) {
+                    pending = { tokens, at: Date.now() };
+                    reply(page('Connexion réussie', 'Retourne sur le launcher pour choisir ton pseudo.'));
+                    return finish(null, { needsProfile: true });
+                }
                 const msg = (isTemporary(e) && !(e instanceof TemporaryError)) ? 'Impossible de joindre le serveur. Réessaie plus tard.' : e.message;
                 reply(page('Erreur', msg));
                 finish(new Error(msg));
@@ -183,4 +196,85 @@ async function refresh(account) {
     }
 }
 
-module.exports = { login, refresh };
+const PROFILE_ERRORS = {
+    invalid_name: 'Pseudo invalide : 3 à 16 caractères (lettres, chiffres, _).',
+    already_set: 'Ton compte a déjà un pseudo, reconnecte-toi.',
+    reserved: 'Ce pseudo est réservé à un joueur existant : contacte un administrateur.',
+    taken: 'Ce pseudo est déjà pris.',
+    too_many_requests: 'Trop de tentatives, patiente une minute.'
+};
+
+/** Appelé par le launcher après une connexion sans pseudo. */
+async function createProfile(name) {
+    if (!pending || Date.now() - pending.at > 10 * 60 * 1000) {
+        throw new Error('La connexion a expiré : clique à nouveau sur Connexion.');
+    }
+    const res = await apiFetch('/api/me/profile', pending.tokens.access_token, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mc_name: name })
+    });
+    if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(PROFILE_ERRORS[data.error] || 'Le serveur de comptes a refusé le pseudo.');
+    }
+    const account = await buildAccount(pending.tokens, undefined, undefined, false);
+    pending = null;
+    return account;
+}
+
+/** Requête du launcher (boutique, session) avec le jeton du compte ; le jeton est renouvelé si besoin. */
+async function api(account, path, method = 'GET', body) {
+    const skinRoute = path === '/api/me/skin';
+    if (!skinRoute && !/^\/api\/(shop|me\/session)(\/|$|\?)/.test(path)) {
+        throw new Error('Route non autorisée.');
+    }
+    if (skinRoute && method !== 'PUT' && method !== 'DELETE') {
+        throw new Error('Méthode non autorisée pour la gestion du skin.');
+    }
+
+    let requestBody;
+    const headers = {};
+    if (skinRoute && method === 'PUT') {
+        let png;
+        if (Buffer.isBuffer(body)) png = body;
+        else if (ArrayBuffer.isView(body)) png = Buffer.from(body.buffer, body.byteOffset, body.byteLength);
+        else if (body instanceof ArrayBuffer) png = Buffer.from(body);
+        else throw new Error('Le fichier du skin est invalide.');
+
+        const signature = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+        if (png.length > 64 * 1024) throw new Error('Le skin ne doit pas dépasser 64 Ko.');
+        if (png.length < 24 || !png.subarray(0, 8).equals(signature) || png.toString('ascii', 12, 16) !== 'IHDR') {
+            throw new Error('Le fichier doit être une image PNG valide.');
+        }
+        const width = png.readUInt32BE(16);
+        const height = png.readUInt32BE(20);
+        if (width !== 64 || (height !== 64 && height !== 32)) {
+            throw new Error('Le skin doit mesurer 64×64 ou 64×32 pixels.');
+        }
+        requestBody = png;
+        headers['Content-Type'] = 'image/png';
+    } else if (body) {
+        requestBody = JSON.stringify(body);
+        headers['Content-Type'] = 'application/json';
+    }
+
+    let entry = tokenCache.get(account.uuid);
+    let newRefreshToken;
+    if (!entry || entry.expires < Date.now()) {
+        const current = account.meta && account.meta.refresh_token;
+        if (!current) throw new Error('Session expirée : reconnecte-toi.');
+        const tokens = await postToken({ grant_type: 'refresh_token', refresh_token: current });
+        remember(account.uuid, tokens);
+        entry = tokenCache.get(account.uuid);
+        if (tokens.refresh_token && tokens.refresh_token !== current) newRefreshToken = tokens.refresh_token;
+    }
+    const res = await apiFetch(path, entry.token, {
+        method,
+        headers,
+        body: requestBody
+    });
+    return { status: res.status, data: await res.json().catch(() => null), newRefreshToken };
+}
+
+module.exports = { login, refresh, createProfile, api };

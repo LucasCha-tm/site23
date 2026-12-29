@@ -3,7 +3,7 @@
  * Luuxis License v1.0 (voir fichier LICENSE pour les détails en FR/EN)
  */
 
-import { changePanel, accountSelect, database, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
+import { changePanel, accountSelect, addAccount, database, skin2D, Slider, config, setStatus, popup, appdata, setBackground } from '../utils.js'
 import { getPref, setPref, soundsEnabled, volume, musicEnabled, musicVolume } from '../prefs.js'
 import { play } from '../sfx.js'
 const { ipcRenderer, shell } = require('electron');
@@ -20,6 +20,7 @@ class Settings {
         this.railButtons()
         this.fxSettings()
         this.accounts()
+        this.skinSettings()
         this.ram()
         this.javaPath()
         this.resolution()
@@ -120,7 +121,9 @@ class Settings {
                     let configClient = await this.setInstance(account);
                     await accountSelect(account);
                     configClient.account_selected = account.ID;
-                    return await this.db.updateData('configClient', configClient);
+                    await this.db.updateData('configClient', configClient);
+                    if (this.refreshSkinSettings) await this.refreshSkinSettings();
+                    return;
                 }
 
                 if (e.target.classList.contains("delete-profile")) {
@@ -144,7 +147,9 @@ class Settings {
                         accountSelect(allAccounts[0]);
                         let newInstanceSelect = await this.setInstance(allAccounts[0]);
                         configClient.instance_select = newInstanceSelect.instance_select
-                        return await this.db.updateData('configClient', configClient);
+                        await this.db.updateData('configClient', configClient);
+                        if (this.refreshSkinSettings) await this.refreshSkinSettings();
+                        return;
                     }
                 }
             } catch (err) {
@@ -153,6 +158,188 @@ class Settings {
                 popupAccount.closePopup();
             }
         })
+    }
+
+    async skinSettings() {
+        const preview = document.querySelector('.skin-preview');
+        const fileInput = document.querySelector('.skin-file');
+        const chooseButton = document.querySelector('.skin-choose');
+        const uploadButton = document.querySelector('.skin-upload');
+        const removeButton = document.querySelector('.skin-remove');
+        const fileName = document.querySelector('.skin-file-name');
+        const status = document.querySelector('.skin-status');
+        if (!preview || !fileInput || !chooseButton || !uploadButton || !removeButton || !fileName || !status) return;
+
+        let selectedBytes = null;
+        const setStatus = (message, kind = '') => {
+            status.textContent = message;
+            status.className = `skin-status${kind ? ` ${kind}` : ''}`;
+        };
+        let selectedAccountId = null;
+        const getSelectedAccount = async () => {
+            const configClient = await this.db.readData('configClient');
+            return configClient && configClient.account_selected
+                ? this.db.readData('accounts', configClient.account_selected)
+                : null;
+        };
+        const restoreControls = async () => {
+            const account = await getSelectedAccount();
+            const canManage = account?.meta?.type === 'Auth0';
+            chooseButton.disabled = !canManage;
+            fileInput.disabled = !canManage;
+            uploadButton.disabled = !canManage || !selectedBytes;
+            removeButton.disabled = !canManage || !account?.profile?.skins?.[0]?.base64;
+        };
+        const renderPreview = async (account) => {
+            const skin = account?.profile?.skins?.[0]?.base64;
+            removeButton.disabled = !skin;
+            preview.style.backgroundImage = skin
+                ? `url(${await new skin2D().creatHeadTexture(skin)})`
+                : '';
+        };
+        this.refreshSkinSettings = async () => {
+            const account = await getSelectedAccount();
+            if (account?.ID !== selectedAccountId) {
+                selectedAccountId = account?.ID || null;
+                selectedBytes = null;
+                fileInput.value = '';
+                fileName.textContent = 'Aucun fichier sélectionné';
+            }
+            const canManage = account?.meta?.type === 'Auth0';
+            chooseButton.disabled = !canManage;
+            fileInput.disabled = !canManage;
+            uploadButton.disabled = !canManage || !selectedBytes;
+            if (!canManage) {
+                removeButton.disabled = true;
+                preview.style.backgroundImage = '';
+                setStatus('Connecte-toi avec ton compte Site-23 pour gérer ton skin.');
+            } else {
+                try {
+                    await renderPreview(account);
+                    setStatus(selectedBytes
+                        ? 'Fichier vérifié : prêt à être importé.'
+                        : 'Sélectionne un PNG de 64 × 64 ou 64 × 32 pixels (64 Ko maximum).');
+                } catch (e) {
+                    console.error('[Skin] Impossible d’afficher le skin :', e);
+                    setStatus('Impossible d’afficher le skin actuel.', 'error');
+                }
+            }
+            return account;
+        };
+        document.addEventListener('site23-account-selected', () => this.refreshSkinSettings());
+        await this.refreshSkinSettings();
+
+        chooseButton.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', async () => {
+            const file = fileInput.files[0];
+            selectedBytes = null;
+            uploadButton.disabled = true;
+            if (!file) {
+                fileName.textContent = 'Aucun fichier sélectionné';
+                return;
+            }
+            fileName.textContent = file.name;
+            try {
+                if (file.size > 64 * 1024) throw new Error('Le fichier dépasse la limite de 64 Ko.');
+                const bytes = new Uint8Array(await file.arrayBuffer());
+                const signature = [137, 80, 78, 71, 13, 10, 26, 10];
+                if (bytes.length < 24 || signature.some((value, index) => bytes[index] !== value)
+                    || String.fromCharCode(...bytes.slice(12, 16)) !== 'IHDR') {
+                    throw new Error('Choisis un fichier PNG valide.');
+                }
+                const dimensions = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+                const width = dimensions.getUint32(16);
+                const height = dimensions.getUint32(20);
+                if (width !== 64 || (height !== 64 && height !== 32)) {
+                    throw new Error('Le skin doit mesurer 64 × 64 ou 64 × 32 pixels.');
+                }
+                selectedBytes = bytes;
+                const dataUri = `data:image/png;base64,${Buffer.from(bytes).toString('base64')}`;
+                preview.style.backgroundImage = `url(${await new skin2D().creatHeadTexture(dataUri)})`;
+                uploadButton.disabled = false;
+                setStatus('Fichier vérifié : prêt à être importé.');
+            } catch (e) {
+                selectedBytes = null;
+                fileInput.value = '';
+                fileName.textContent = 'Aucun fichier sélectionné';
+                setStatus(e.message, 'error');
+            }
+        });
+
+        uploadButton.addEventListener('click', async () => {
+            if (!selectedBytes) return;
+            const account = await getSelectedAccount();
+            if (!account || account.meta?.type !== 'Auth0') {
+                setStatus('Connecte-toi avec ton compte Site-23 pour gérer ton skin.', 'error');
+                return;
+            }
+            chooseButton.disabled = true;
+            uploadButton.disabled = true;
+            removeButton.disabled = true;
+            setStatus('Import du skin…');
+            try {
+                const result = await ipcRenderer.invoke('site23-api', account, '/api/me/skin', 'PUT', selectedBytes);
+                if (result?.newRefreshToken) account.meta.refresh_token = result.newRefreshToken;
+                if (result?.newRefreshToken) await this.db.updateData('accounts', account, account.ID);
+                if (!result || result.status < 200 || result.status >= 300) {
+                    const details = result?.data;
+                    throw new Error((details && (details.message || details.error || details.detail))
+                        || result?.message || `L’API a refusé le skin (HTTP ${result?.status || 0}).`);
+                }
+                if (!account.profile) account.profile = {};
+                account.profile.skins = [{ base64: `data:image/png;base64,${Buffer.from(selectedBytes).toString('base64')}` }];
+                await this.db.updateData('accounts', account, account.ID);
+                await addAccount(account);
+                await accountSelect(account);
+                await renderPreview(account);
+                selectedBytes = null;
+                fileInput.value = '';
+                fileName.textContent = 'Aucun fichier sélectionné';
+                setStatus('Skin importé avec succès.', 'success');
+            } catch (e) {
+                console.error('[Skin] Échec de l’import :', e);
+                setStatus(e.message || 'Impossible d’importer le skin.', 'error');
+            } finally {
+                await restoreControls();
+            }
+        });
+
+        removeButton.addEventListener('click', async () => {
+            const account = await getSelectedAccount();
+            if (!account || account.meta?.type !== 'Auth0') {
+                setStatus('Connecte-toi avec ton compte Site-23 pour gérer ton skin.', 'error');
+                return;
+            }
+            if (!confirm('Retirer le skin de ton compte ?')) return;
+            chooseButton.disabled = true;
+            uploadButton.disabled = true;
+            removeButton.disabled = true;
+            setStatus('Suppression du skin…');
+            try {
+                const result = await ipcRenderer.invoke('site23-api', account, '/api/me/skin', 'DELETE');
+                if (result?.newRefreshToken) account.meta.refresh_token = result.newRefreshToken;
+                if (result?.newRefreshToken) await this.db.updateData('accounts', account, account.ID);
+                if (!result || result.status < 200 || result.status >= 300) {
+                    const details = result?.data;
+                    throw new Error((details && (details.message || details.error || details.detail))
+                        || result?.message || `L’API a refusé la suppression (HTTP ${result?.status || 0}).`);
+                }
+                if (account.profile) delete account.profile.skins;
+                await this.db.updateData('accounts', account, account.ID);
+                await addAccount(account);
+                await accountSelect(account);
+                await renderPreview(account);
+                selectedBytes = null;
+                fileInput.value = '';
+                fileName.textContent = 'Aucun fichier sélectionné';
+                setStatus('Skin retiré du compte.', 'success');
+            } catch (e) {
+                console.error('[Skin] Échec de la suppression :', e);
+                setStatus(e.message || 'Impossible de supprimer le skin.', 'error');
+            } finally {
+                await restoreControls();
+            }
+        });
     }
 
     async setInstance(auth) {
