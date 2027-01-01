@@ -89,6 +89,238 @@
 .extras-mod-state { padding: .32rem .48rem; border: 1px solid var(--line); border-radius: 999px; color: var(--color-muted); background: var(--background); font-size: .58rem; font-weight: 800; white-space: nowrap; }
 .extras-mod-card.is-enabled .extras-mod-state { border-color: rgba(112, 145, 239, .35); color: #9db4ff; background: rgba(91, 119, 206, .14); }
 
+/* --- Cohérence visuelle SCP / Site-23 --- */
+.extras-overlay,
+.activities-overlay {
+    background: rgba(5, 5, 5, .86);
+}
+
+.extras-window {
+    border-color: color-mix(in srgb, var(--element-color) 48%, var(--line));
+    border-radius: var(--cut);
+    background:
+        linear-gradient(135deg, rgba(242, 107, 33, .025), transparent 28%),
+        var(--background);
+}
+
+.extras-head {
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--element-color) 11%, transparent), transparent 38%),
+        var(--background);
+}
+
+.extras-head h2 {
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+
+.extras-close {
+    border-radius: 6px;
+}
+
+.extras-close:hover {
+    border-color: var(--element-color);
+    color: var(--element-color);
+    background: var(--background-element);
+}
+
+.extras-store-hero {
+    border-color: color-mix(in srgb, var(--element-color) 55%, var(--line));
+    border-radius: 10px;
+    background:
+        linear-gradient(90deg, rgba(242, 107, 33, .14), transparent 38%),
+        radial-gradient(circle at 82% 20%, rgba(242, 107, 33, .18), transparent 28%),
+        linear-gradient(118deg, #151514 0%, #24231f 58%, #151514 100%);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .32);
+}
+
+.extras-store-hero:before {
+    opacity: .12;
+    background-image:
+        linear-gradient(rgba(242, 107, 33, .28) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(242, 107, 33, .28) 1px, transparent 1px);
+}
+
+.extras-store-hero:after {
+    border-color: rgba(242, 107, 33, .26);
+    box-shadow:
+        0 0 0 25px rgba(242, 107, 33, .035),
+        0 0 0 55px rgba(242, 107, 33, .025);
+}
+
+.extras-eyebrow {
+    color: var(--element-color);
+}
+
+.extras-hero-eyebrow {
+    border: 1px solid color-mix(in srgb, var(--element-color) 38%, transparent);
+    color: var(--element-color);
+    background: color-mix(in srgb, var(--element-color) 10%, var(--background));
+}
+
+.extras-store-hero h1 {
+    letter-spacing: -.035em;
+    text-transform: uppercase;
+}
+
+.extras-browse,
+.extras-buy,
+.extras-submit,
+.activities-submit,
+.activities-notification-seen {
+    border-color: color-mix(in srgb, var(--element-color) 58%, var(--line));
+    color: var(--on-accent);
+    background: var(--element-color);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--element-color) 18%, transparent);
+}
+
+.extras-browse:hover,
+.extras-buy:hover:not(:disabled),
+.activities-submit:hover:not(:disabled),
+.activities-notification-seen:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--element-color) 88%, #fff);
+}
+
+.extras-balance-card {
+    border-color: color-mix(in srgb, var(--element-color) 38%, var(--line));
+    background: rgba(11, 11, 11, .82);
+}
+
+.extras-balance-label,
+.extras-balance-detail {
+    color: rgba(232, 246, 255, .76);
+}
+
+.extras-notice {
+    border-color: color-mix(in srgb, var(--element-color) 38%, var(--line));
+    border-left-color: var(--element-color);
+    color: var(--element-color);
+    background: color-mix(in srgb, var(--element-color) 8%, transparent);
+}
+
+.extras-card {
+    border-radius: 9px;
+    background:
+        linear-gradient(145deg, color-mix(in srgb, var(--element-color) 4%, var(--background-element)), var(--background));
+}
+
+.extras-card:hover {
+    border-color: color-mix(in srgb, var(--element-color) 72%, var(--line));
+    box-shadow: 0 12px 26px rgba(0, 0, 0, .24);
+}
+
+.extras-card-icon {
+    border-color: color-mix(in srgb, var(--element-color) 22%, var(--line));
+    border-radius: 7px;
+    background:
+        radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--element-color) 24%, transparent), transparent 42%),
+        linear-gradient(135deg, var(--background-element), var(--background));
+}
+
+.extras-icon {
+    border-color: color-mix(in srgb, var(--element-color) 35%, var(--line));
+}
+
+.extras-item-tag,
+.extras-delivery,
+.extras-price,
+.extras-link {
+    color: var(--element-color);
+}
+
+.extras-item-tag,
+.extras-link {
+    border-color: color-mix(in srgb, var(--element-color) 28%, var(--line));
+}
+
+.extras-link:hover {
+    border-color: var(--element-color);
+    background: color-mix(in srgb, var(--element-color) 8%, transparent);
+}
+
+.extras-mods-hero {
+    border-color: color-mix(in srgb, var(--element-color) 46%, var(--line));
+    border-radius: 10px;
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--element-color) 12%, transparent), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(242, 107, 33, .16), transparent 28%),
+        linear-gradient(118deg, #151514, #292720 64%, #151514);
+}
+
+.extras-mods-hero:after {
+    border-color: rgba(242, 107, 33, .20);
+    box-shadow:
+        0 0 0 22px rgba(242, 107, 33, .035),
+        0 0 0 48px rgba(242, 107, 33, .025);
+}
+
+.extras-mods-tip {
+    border-color: color-mix(in srgb, var(--element-color) 24%, var(--line));
+    background: color-mix(in srgb, var(--element-color) 6%, var(--background));
+}
+
+.extras-mods-tip-icon {
+    color: var(--element-color);
+    background: color-mix(in srgb, var(--element-color) 12%, var(--background));
+}
+
+.extras-mod-card {
+    border-radius: 9px;
+}
+
+.extras-mod-card:hover,
+.extras-mod-card:focus-within {
+    border-color: var(--element-color);
+}
+
+.extras-mod-card.is-enabled {
+    border-color: color-mix(in srgb, var(--element-color) 58%, var(--line));
+    background:
+        linear-gradient(145deg, color-mix(in srgb, var(--element-color) 10%, var(--background-element)), var(--background));
+}
+
+.extras-mod-visual {
+    border-color: color-mix(in srgb, var(--element-color) 28%, var(--line));
+    border-radius: 8px;
+    background:
+        radial-gradient(circle at 72% 20%, rgba(242, 107, 33, .30), transparent 42%),
+        linear-gradient(145deg, var(--background-element), var(--background));
+}
+
+.extras-mod-spark,
+.extras-mod-card.is-enabled .extras-mod-state {
+    color: var(--element-color);
+}
+
+.extras-mod-card.is-enabled .extras-mod-state {
+    border-color: color-mix(in srgb, var(--element-color) 38%, var(--line));
+    background: color-mix(in srgb, var(--element-color) 12%, var(--background));
+}
+
+.rail .extras-btn {
+    width: 2.25rem;
+    height: 2.25rem;
+    align-self: center;
+    margin: .18rem 0;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    color: var(--color-muted);
+    background: var(--background-element);
+    filter: none;
+    opacity: .82;
+    font-size: 1.08rem;
+    transition: color var(--transition), border-color var(--transition), background var(--transition), transform var(--transition);
+}
+
+.rail .extras-btn:hover {
+    border-color: var(--element-color);
+    color: var(--element-color);
+    background: color-mix(in srgb, var(--element-color) 8%, var(--background-element));
+    opacity: 1;
+    transform: translateY(-1px);
+}
+
 @media (max-width: 620px) {
     .extras-overlay { padding: .6rem; }
     .extras-window { width: 100%; max-height: 96vh; border-radius: 12px; }
@@ -106,4 +338,10 @@
 
 @media (prefers-reduced-motion: reduce) {
     .extras-btn, .extras-close, .extras-card, .extras-browse, .extras-buy, .extras-mod-card { transition: none; }
+    .extras-close:hover,
+    .extras-card:hover,
+    .extras-browse:hover,
+    .extras-buy:hover,
+    .extras-mod-card:hover,
+    .rail .extras-btn:hover { transform: none; }
 }

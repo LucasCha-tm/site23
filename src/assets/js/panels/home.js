@@ -7,6 +7,8 @@ import { startEvents } from '../fx.js'
 import { initSfx } from '../sfx.js'
 import { setGameRunning } from '../audio.js'
 import { initExtras, prepareOptionalMods } from '../extras.js'
+import { initApplications } from '../applications.js'
+import { initNotifications } from '../notifications.js'
 
 const { Launch } = require('minecraft-java-core')
 const { shell, ipcRenderer } = require('electron')
@@ -32,7 +34,9 @@ class Home {
         this.sanctions()
         this.session()
         this.syncHeads()
+        this.refreshNotifications = initNotifications()
         this.watchActivation()
+        initApplications()
         initExtras()
         document.querySelector('.settings-btn').addEventListener('click', e => changePanel('settings'))
         document.querySelector('.home .rail-status')?.addEventListener('click', () => shell.openExternal(STATUS_PAGE_URL))
@@ -63,6 +67,7 @@ class Home {
                 this.karma()
                 this.sanctions()
                 this.session()
+                this.refreshNotifications()
             }
             wasActive = nowActive
         }).observe(panel, { attributes: true, attributeFilter: ['class'] })

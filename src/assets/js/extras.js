@@ -6,9 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const nodeFetch = require('node-fetch');
-const { ipcRenderer } = require('electron');
 
-import { database } from './utils.js';
+import { site23Api as api } from './utils/site23-api.js';
 
 const API_URL = 'https://apisite23.azurhosts.fr'; // adresse de ton API, sans "/" final
 const CHOICES_KEY = 'site23.mods';                 // choix du joueur : { "fichier.jar": true/false }
@@ -20,6 +19,7 @@ const h = (tag, props = {}, ...children) => {
     const element = document.createElement(tag);
     for (const [key, value] of Object.entries(props)) {
         if (key === 'class') element.className = value;
+        else if (key.startsWith('aria-')) element.setAttribute(key, value);
         else if (key.startsWith('on')) element.addEventListener(key.slice(2), value);
         else element[key] = value;
     }
@@ -29,21 +29,6 @@ const h = (tag, props = {}, ...children) => {
 const money = (n) => `${Number(n).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} $`;
 const choices = () => { try { return JSON.parse(localStorage.getItem(CHOICES_KEY)) || {}; } catch { return {}; } };
 const isEnabled = (mod, chosen = choices()) => (typeof chosen[mod.filename] === 'boolean' ? chosen[mod.filename] : mod.default);
-
-async function api(route, method = 'GET', body) {
-    const db = new database();
-    const configClient = await db.readData('configClient');
-    const account = await db.readData('accounts', configClient.account_selected);
-    if (!account || !account.meta || account.meta.type !== 'Auth0') {
-        return { status: 0, data: null, message: 'Connecte-toi avec ton compte Site-23.' };
-    }
-    const res = await ipcRenderer.invoke('site23-api', account, route, method, body);
-    if (res && res.newRefreshToken) {
-        account.meta.refresh_token = res.newRefreshToken;
-        await db.updateData('accounts', account, account.ID);
-    }
-    return res;
-}
 
 async function fetchMods() {
     const res = await nodeFetch(`${API_URL}/api/mods`, { timeout: 10000 });
@@ -138,7 +123,6 @@ const SHOP_ERRORS = {
     too_many_pending: 'Trop d\'achats en attente : connecte-toi au serveur pour les recevoir.', no_item: "Cet article n'est plus disponible.",
     too_many_requests: 'Trop de requêtes, patiente un peu.'
 };
-
 async function renderShop(body, notice) {
     const res = await api('/api/shop').catch((e) => ({ status: 0, message: e.message }));
     if (overlay === null || !body.isConnected) return;
@@ -279,15 +263,27 @@ async function renderMods(body) {
 /** À appeler une fois depuis home.js. */
 export function initExtras() {
     const rail = document.querySelector('.home .rail');
-    if (!rail || rail.querySelector('.extras-btn')) return;
-    document.head.append(h('link', { rel: 'stylesheet', href: 'assets/css/extras.css' }));
+    if (!rail) return;
+    const shopButton = rail.querySelector('.shop-btn');
+    const modsButton = rail.querySelector('.mods-btn');
+    if (shopButton && modsButton) return;
+    if (!document.getElementById('extras-styles')) {
+        document.head.append(h('link', {
+            id: 'extras-styles',
+            rel: 'stylesheet',
+            href: 'assets/css/extras.css'
+        }));
+    }
 
     const spacer = rail.querySelector('.rail-spacer');
-    const add = (glyph, title, render) => rail.insertBefore(h('button', {
-        class: 'rail-item extras-btn', title, textContent: glyph,
+    const add = (buttonClass, glyph, title, render) => rail.insertBefore(h('button', {
+        class: `rail-item extras-btn ${buttonClass}`, title, 'aria-label': title, type: 'button', textContent: glyph,
         onclick: () => { const body = openOverlay(title); body.append(h('p', { textContent: 'Chargement…' })); render(body); }
     }), spacer);
-    add('🛒', 'Boutique', renderShop);
-    add('🧩', 'Mods facultatifs', renderMods);
-    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlay(); });
+    if (!shopButton) add('shop-btn', '🛒', 'Boutique', renderShop);
+    if (!modsButton) add('mods-btn', '🧩', 'Mods facultatifs', renderMods);
+    if (!rail.dataset.extrasEscapeListener) {
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeOverlay(); });
+        rail.dataset.extrasEscapeListener = 'true';
+    }
 }

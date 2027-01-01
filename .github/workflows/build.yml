@@ -31,7 +31,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
+        os: [macos-15-intel, ubuntu-latest, windows-latest]
 
     steps:
       - name: Check out Git repository
@@ -48,6 +48,11 @@ jobs:
 
       - name: Build
         run: npm run build
+        shell: bash
+
+      - name: Verify generated archive
+        run: |
+          test -n "$(find dist -maxdepth 1 -type f \( -name '*.dmg' -o -name '*.zip' -o -name '*.exe' -o -name '*.AppImage' \) -print -quit)"
         shell: bash
 
       - name: Liste des fichiers générés

@@ -19,6 +19,12 @@ class NeedsProfile extends Error {}
 
 let pending = null;          // jetons en attente du choix du pseudo (10 minutes)
 const tokenCache = new Map(); // uuid -> { token, expires }
+const LAUNCHER_API_ROUTES = new Map([
+    ['/api/applications/forms', 'GET'],
+    ['/api/applications', 'POST'],
+    ['/api/me/applications', 'GET'],
+    ['/api/me/notifications', 'GET']
+]);
 const remember = (uuid, tokens) => tokenCache.set(uuid, { token: tokens.access_token, expires: Date.now() + ((tokens.expires_in || 3600) - 60) * 1000 });
 
 const b64url = (buf) => buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -226,11 +232,17 @@ async function createProfile(name) {
 /** Requête du launcher (boutique, session) avec le jeton du compte ; le jeton est renouvelé si besoin. */
 async function api(account, path, method = 'GET', body) {
     const skinRoute = path === '/api/me/skin';
-    if (!skinRoute && !/^\/api\/(shop|me\/session)(\/|$|\?)/.test(path)) {
+    const notificationReadRoute = /^\/api\/me\/notifications\/[A-Za-z0-9_-]{1,100}\/read$/.test(path);
+    const expectedMethod = notificationReadRoute ? 'POST' : LAUNCHER_API_ROUTES.get(path);
+    const restrictedRoute = expectedMethod !== undefined || notificationReadRoute;
+    if (!skinRoute && !restrictedRoute && !/^\/api\/(shop|me\/session)(\/|$|\?)/.test(path)) {
         throw new Error('Route non autorisée.');
     }
     if (skinRoute && method !== 'PUT' && method !== 'DELETE') {
         throw new Error('Méthode non autorisée pour la gestion du skin.');
+    }
+    if (restrictedRoute && method !== expectedMethod) {
+        throw new Error('Méthode non autorisée pour cette route.');
     }
 
     let requestBody;

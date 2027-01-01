@@ -112,13 +112,27 @@ class Splash {
 
 
     async maintenanceCheck() {
-        config.GetConfig().then(res => {
-            if (res.maintenance) return this.shutdown(res.maintenance_message);
+        try {
+            const res = await config.GetConfig();
+            if (res.maintenance) return this.showMaintenance(res.maintenance_message);
             this.startLauncher();
-        }).catch(e => {
+        } catch (e) {
             console.error(e);
             return this.shutdown("Aucune connexion internet détectée,<br>veuillez réessayer ultérieurement.");
-        })
+        }
+    }
+
+    showMaintenance(message) {
+        const acknowledge = document.createElement('button');
+        acknowledge.className = 'maintenance-ack';
+        acknowledge.type = 'button';
+        acknowledge.textContent = 'J’ai vu';
+        acknowledge.addEventListener('click', () => ipcRenderer.send('update-window-close'));
+        this.message.replaceChildren(
+            document.createTextNode(message || 'Le serveur est actuellement en maintenance.'),
+            document.createElement('br'),
+            acknowledge
+        );
     }
 
     startLauncher() {

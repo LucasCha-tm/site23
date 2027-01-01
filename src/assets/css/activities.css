@@ -1,0 +1,640 @@
+.activities-overlay {
+    position: fixed;
+    z-index: 1100;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    box-sizing: border-box;
+    background: rgba(3, 10, 22, .8);
+    backdrop-filter: blur(7px);
+    -webkit-app-region: no-drag;
+}
+
+.activities-window {
+    display: flex;
+    width: min(900px, 96vw);
+    max-height: 92vh;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid rgba(118, 177, 225, .28);
+    border-radius: 14px;
+    color: var(--color, #ece9e1);
+    background: var(--background, #0b0b0b);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .48);
+}
+
+.activities-header {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: space-between;
+    padding: .8rem 1.1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.activities-header h2,
+.activities-section h3 {
+    margin: 0;
+}
+
+.activities-header h2 {
+    font-size: 1rem;
+}
+
+.activities-close,
+.activities-refresh {
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: inherit;
+    background: var(--background-element);
+    font: inherit;
+    cursor: pointer;
+}
+
+.activities-close {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+}
+
+.activities-refresh {
+    padding: .45rem .65rem;
+    color: #73bdea;
+    font-size: .7rem;
+}
+
+.activities-body {
+    overflow-y: auto;
+    padding: 1rem;
+    overscroll-behavior: contain;
+}
+
+.activities-hero {
+    padding: 1.2rem;
+    border: 1px solid rgba(112, 189, 236, .25);
+    border-radius: 12px;
+    background: linear-gradient(115deg, rgba(24, 104, 166, .35), var(--background-element));
+}
+
+.activities-eyebrow {
+    display: block;
+    color: #70bdec;
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .14em;
+}
+
+.activities-hero h1 {
+    margin: .45rem 0;
+    font-size: 1.8rem;
+}
+
+.activities-hero p,
+.activities-empty,
+.activities-loading {
+    color: var(--color-muted);
+    font-size: .8rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.activities-hero p {
+    margin: 0;
+}
+
+.activities-section {
+    margin-top: 1.25rem;
+}
+
+.activities-section-title,
+.activities-application-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .8rem;
+}
+
+.activities-section-title {
+    margin-bottom: .7rem;
+}
+
+.activities-section-title h3,
+.activities-section > h3 {
+    margin-top: .25rem;
+    font-size: 1.1rem;
+}
+
+.activities-application-list {
+    display: grid;
+    gap: .7rem;
+}
+
+.activities-application {
+    padding: .85rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid #398ed0;
+    border-radius: 8px;
+    background: var(--background-element);
+}
+
+.activities-application.rejected {
+    border-left-color: #df5555;
+}
+
+.activities-application.accepted {
+    border-left-color: #4cbb75;
+}
+
+.activities-application-head h3 {
+    font-size: .9rem;
+}
+
+.activities-application-head small {
+    display: block;
+    margin-top: .25rem;
+    color: var(--color-muted);
+    font-size: .65rem;
+    font-weight: 400;
+}
+
+.activities-status {
+    max-width: 50%;
+    color: #75c4f6;
+    font-size: .68rem;
+    font-weight: 800;
+    text-align: right;
+}
+
+.activities-application.rejected .activities-status {
+    color: #ed7777;
+}
+
+.activities-application.accepted .activities-status {
+    color: #73d393;
+}
+
+.activities-stages {
+    display: grid;
+    gap: .55rem;
+    margin: .85rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activities-stage {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    color: var(--color-muted);
+}
+
+.activities-stage-number {
+    display: grid;
+    flex: 0 0 auto;
+    width: 1.35rem;
+    height: 1.35rem;
+    place-items: center;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    font-size: .62rem;
+    font-weight: 800;
+}
+
+.activities-stage strong {
+    font-size: .73rem;
+}
+
+.activities-stage p {
+    margin: .15rem 0 0;
+    font-size: .66rem;
+    font-weight: 400;
+}
+
+.activities-stage.current {
+    color: var(--color);
+}
+
+.activities-stage.current .activities-stage-number {
+    border-color: #398ed0;
+    color: #fff;
+    background: #1769a8;
+}
+
+.activities-stage.complete .activities-stage-number {
+    border-color: #4cbb75;
+    color: #4cbb75;
+}
+
+.activities-staff-message,
+.activities-success {
+    margin: .75rem 0 0;
+    padding: .65rem .75rem;
+    border: 1px solid rgba(57, 151, 212, .3);
+    border-radius: 7px;
+    color: #75c4f6;
+    background: rgba(43, 136, 198, .08);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.activities-form {
+    display: grid;
+    gap: .8rem;
+    margin-top: .7rem;
+}
+
+.activities-form-description {
+    margin: .3rem 0 0;
+    color: var(--color-muted);
+    font-size: .75rem;
+    font-weight: 400;
+    line-height: 1.5;
+}
+
+.activities-form-label,
+.activities-question {
+    display: grid;
+    gap: .4rem;
+    color: var(--color);
+    font-size: .75rem;
+    font-weight: 700;
+}
+
+.activities-form select,
+.activities-question input:not([type="checkbox"]),
+.activities-question textarea,
+.activities-question select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: .65rem .7rem;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    color: var(--color);
+    background: var(--background-element);
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.activities-question textarea {
+    min-height: 4rem;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.activities-question input:focus,
+.activities-question textarea:focus,
+.activities-question select:focus,
+.activities-form select:focus {
+    outline: 2px solid rgba(57, 151, 212, .65);
+    outline-offset: 1px;
+}
+
+.activities-checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: .6rem;
+}
+
+.activities-checkbox input {
+    margin-top: .1rem;
+    accent-color: #398ed0;
+}
+
+.activities-submit,
+.activities-notification-seen {
+    justify-self: start;
+    padding: .65rem .9rem;
+    border: 1px solid rgba(255, 255, 255, .18);
+    border-radius: 7px;
+    color: #fff;
+    background: linear-gradient(135deg, #278fd0, #1769a8);
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.activities-submit:disabled,
+.activities-notification-seen:disabled {
+    opacity: .6;
+    cursor: wait;
+}
+
+.activities-error,
+.activities-form-status.error,
+.activities-notification-error {
+    padding: .7rem .8rem;
+    border: 1px solid rgba(229, 56, 59, .25);
+    border-radius: 7px;
+    color: #e86a6c;
+    background: rgba(229, 56, 59, .08);
+    font-size: .75rem;
+    font-weight: 400;
+}
+
+.activities-success,
+.activities-form-status {
+    color: #75c4f6;
+}
+
+.notifications-btn {
+    position: relative;
+}
+
+.notifications-icon {
+    pointer-events: none;
+}
+
+.notifications-badge {
+    position: absolute;
+    top: .25rem;
+    right: .45rem;
+    min-width: 1rem;
+    padding: .1rem .22rem;
+    border: 1px solid var(--background);
+    border-radius: 999px;
+    color: #fff;
+    background: #df4545;
+    font-size: .55rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.notifications-badge[hidden] {
+    display: none;
+}
+
+.activities-notifications-body {
+    display: grid;
+    gap: .7rem;
+}
+
+.activities-notification {
+    padding: .9rem;
+    border: 1px solid var(--line);
+    border-left: 3px solid #398ed0;
+    border-radius: 8px;
+    background: var(--background-element);
+}
+
+.activities-notification.important {
+    border-left-color: #e2a63b;
+}
+
+.activities-notification-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: .8rem;
+    color: var(--color-muted);
+    font-size: .62rem;
+}
+
+.activities-notification-type {
+    color: #75c4f6;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+}
+
+.activities-notification h3 {
+    margin: .45rem 0 .25rem;
+    font-size: .9rem;
+}
+
+.activities-notification-message {
+    margin: 0 0 .7rem;
+    color: var(--color-muted);
+    font-size: .76rem;
+    font-weight: 400;
+    line-height: 1.55;
+    white-space: pre-wrap;
+}
+
+.activities-notification-seen {
+    padding: .45rem .7rem;
+    font-size: .68rem;
+}
+
+.notification-alert-overlay .activities-window {
+    border-color: rgba(226, 166, 59, .55);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .55), 0 0 0 1px rgba(226, 166, 59, .15);
+}
+
+/* --- Identité visuelle SCP / Site-23 --- */
+.activities-overlay {
+    background: rgba(5, 5, 5, .86);
+}
+
+.activities-window {
+    border-color: color-mix(in srgb, var(--element-color) 48%, var(--line));
+    border-radius: var(--cut);
+    background:
+        linear-gradient(135deg, rgba(242, 107, 33, .025), transparent 28%),
+        var(--background);
+}
+
+.activities-header {
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--element-color) 11%, transparent), transparent 38%),
+        var(--background);
+}
+
+.activities-header h2 {
+    text-transform: uppercase;
+    letter-spacing: .12em;
+}
+
+.activities-close {
+    border-radius: 6px;
+}
+
+.activities-close:hover,
+.activities-refresh:hover {
+    border-color: var(--element-color);
+    color: var(--element-color);
+}
+
+.activities-refresh {
+    color: var(--element-color);
+}
+
+.activities-hero {
+    position: relative;
+    overflow: hidden;
+    border-color: color-mix(in srgb, var(--element-color) 42%, var(--line));
+    border-radius: 10px;
+    background:
+        linear-gradient(90deg, rgba(242, 107, 33, .12), transparent 42%),
+        radial-gradient(circle at 92% 20%, rgba(242, 107, 33, .16), transparent 25%),
+        linear-gradient(118deg, #151514, #292720 64%, #151514);
+}
+
+.activities-hero:after {
+    position: absolute;
+    content: '';
+    width: 150px;
+    height: 150px;
+    right: -70px;
+    bottom: -100px;
+    border: 1px solid rgba(242, 107, 33, .20);
+    border-radius: 20px;
+    box-shadow: 0 0 0 22px rgba(242, 107, 33, .035);
+    transform: rotate(18deg);
+}
+
+.activities-eyebrow {
+    color: var(--element-color);
+}
+
+.activities-hero h1 {
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: -.035em;
+}
+
+.activities-hero p {
+    color: rgba(242, 245, 255, .78);
+}
+
+.activities-section {
+    padding-top: .2rem;
+}
+
+.activities-section-title {
+    padding-bottom: .15rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.activities-application {
+    border-left-color: var(--element-color);
+    border-radius: 8px;
+    background:
+        linear-gradient(145deg, color-mix(in srgb, var(--element-color) 4%, var(--background-element)), var(--background));
+}
+
+.activities-application.accepted {
+    border-left-color: var(--ok);
+}
+
+.activities-application.rejected {
+    border-left-color: var(--ko);
+}
+
+.activities-status,
+.activities-notification-type,
+.activities-staff-message,
+.activities-success,
+.activities-form-status {
+    color: var(--element-color);
+}
+
+.activities-application.accepted .activities-status {
+    color: var(--ok);
+}
+
+.activities-application.rejected .activities-status {
+    color: var(--ko);
+}
+
+.activities-stage.current .activities-stage-number {
+    border-color: var(--element-color);
+    color: var(--on-accent);
+    background: var(--element-color);
+}
+
+.activities-stage.complete .activities-stage-number {
+    border-color: var(--ok);
+    color: var(--ok);
+}
+
+.activities-staff-message,
+.activities-success,
+.activities-notification {
+    border-color: color-mix(in srgb, var(--element-color) 28%, var(--line));
+    background: color-mix(in srgb, var(--element-color) 6%, var(--background-element));
+}
+
+.activities-form {
+    padding: .85rem;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: color-mix(in srgb, var(--element-color) 3%, var(--background));
+}
+
+.activities-form select,
+.activities-question input:not([type="checkbox"]),
+.activities-question textarea,
+.activities-question select {
+    border-radius: 6px;
+}
+
+.activities-question input:focus,
+.activities-question textarea:focus,
+.activities-question select:focus,
+.activities-form select:focus {
+    outline-color: color-mix(in srgb, var(--element-color) 70%, transparent);
+}
+
+.activities-checkbox input {
+    accent-color: var(--element-color);
+}
+
+.activities-submit,
+.activities-notification-seen {
+    border-radius: 6px;
+    color: var(--on-accent);
+    background: var(--element-color);
+}
+
+.activities-error,
+.activities-form-status.error,
+.activities-notification-error {
+    border-color: color-mix(in srgb, var(--ko) 30%, var(--line));
+}
+
+.activities-notification {
+    border-left-color: var(--element-color);
+    border-left-width: 3px;
+}
+
+.activities-notification.important {
+    border-left-color: var(--element-color);
+}
+
+.notifications-badge {
+    background: var(--element-color);
+    color: var(--on-accent);
+}
+
+.notification-alert-overlay .activities-window {
+    border-color: var(--element-color);
+    box-shadow:
+        0 24px 80px rgba(0, 0, 0, .55),
+        0 0 0 1px color-mix(in srgb, var(--element-color) 22%, transparent);
+}
+
+@media (max-width: 620px) {
+    .activities-overlay {
+        padding: .5rem;
+    }
+
+    .activities-window {
+        width: 100%;
+        max-height: 96vh;
+    }
+
+    .activities-body {
+        padding: .7rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .activities-overlay,
+    .activities-window {
+        scroll-behavior: auto;
+    }
+}

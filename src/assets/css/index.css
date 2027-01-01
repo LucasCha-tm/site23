@@ -102,6 +102,17 @@ img {
     opacity: 1;
 }
 
+.maintenance-ack {
+    margin-top: 18px;
+    padding: 7px 22px;
+    border: 1px solid var(--color);
+    border-radius: 8px;
+    color: var(--background);
+    background: var(--color);
+    font: normal normal bold 13px Poppins;
+    cursor: pointer;
+}
+
 .progress {
     position: absolute;
     top: 410px;
